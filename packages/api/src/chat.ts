@@ -55,7 +55,11 @@ export function chatApi(call: ApiCall) {
      *  retries safe; one is generated otherwise. */
     send: (
       conversationId: string,
-      input: { body: string; externalId?: string }
+      input: {
+        body: string;
+        attachments?: Record<string, unknown>[];
+        externalId?: string;
+      }
     ) =>
       unwrap(
         call<{ data: Message }>(

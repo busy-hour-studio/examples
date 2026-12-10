@@ -198,8 +198,11 @@ function Thread({
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [live, setLive] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   /** Add or replace messages by id. Replay after a reconnect may repeat a
    *  message, and our own sends also arrive over the socket. */
@@ -268,6 +271,55 @@ function Thread({
     upsert([await client.chat.send(conversation.id, { body })]);
   }
 
+  async function attachFile(file: File) {
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const { uploadUrl, publicUrl } = await postJson<{
+        uploadUrl: string;
+        publicUrl: string;
+      }>(
+        ApiRoute.UPLOADS_PRESIGN,
+        {
+          filename: file.name,
+          contentType: file.type,
+          sizeBytes: file.size,
+        },
+        session.token
+      );
+
+      const upload = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: { "content-type": file.type },
+        body: file,
+      });
+      if (!upload.ok) {
+        throw new Error(`Upload failed (${upload.status})`);
+      }
+
+      const body = draft.trim() || file.name;
+      setDraft("");
+      upsert([
+        await client.chat.send(conversation.id, {
+          body,
+          attachments: [
+            {
+              type: file.type.startsWith("image/") ? "image" : "file",
+              name: file.name,
+              mimeType: file.type,
+              size: file.size,
+              url: publicUrl,
+            },
+          ],
+        }),
+      ]);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setUploading(false);
+    }
+  }
+
   // Every message embeds its sender's profile (`null` for system messages,
   // which have no sender, and for deleted users).
   const nameOf = (message: Message) => {
@@ -320,7 +372,14 @@ function Thread({
                   </div>
                 )}
                 <div className="bubble">
-                  {message.deletedAt ? <em>deleted</em> : message.body}
+                  {message.deletedAt ? (
+                    <em>deleted</em>
+                  ) : (
+                    <>
+                      {message.body}
+                      <MessageAttachments attachments={message.attachments} />
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -337,7 +396,32 @@ function Thread({
         <div ref={bottom} />
       </div>
 
+      {uploadError && (
+        <p className="error" style={{ padding: "0 18px 8px" }}>
+          {uploadError}
+        </p>
+      )}
       <form className="composer" onSubmit={(e) => void send(e)}>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void attachFile(file);
+          }}
+        />
+        <button
+          type="button"
+          className="btn"
+          disabled={uploading}
+          onClick={() => fileInput.current?.click()}
+          title="Attach image or PDF"
+        >
+          <PlusIcon /> {uploading ? "Uploading…" : "Attach"}
+        </button>
         <input
           placeholder={`Message ${conversation.name ?? ""}`}
           value={draft}
@@ -350,5 +434,60 @@ function Thread({
         </button>
       </form>
     </section>
+  );
+}
+
+interface AttachmentRecord {
+  type?: unknown;
+  name?: unknown;
+  url?: unknown;
+}
+
+function MessageAttachments({ attachments }: { attachments: unknown[] }) {
+  if (attachments.length === 0) return null;
+  return (
+    <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
+      {attachments.map((raw, index) => {
+        if (!raw || typeof raw !== "object") return null;
+        const item = raw as AttachmentRecord;
+        if (typeof item.url !== "string") return null;
+        const label = typeof item.name === "string" ? item.name : "Attachment";
+        if (item.type === "image") {
+          return (
+            <a
+              key={index}
+              href={item.url}
+              target="_blank"
+              rel="noreferrer"
+              style={{ display: "block" }}
+            >
+              {/* User-uploaded R2/S3 URLs can come from any bucket domain */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.url}
+                alt={label}
+                style={{
+                  maxWidth: 240,
+                  maxHeight: 180,
+                  borderRadius: 6,
+                  display: "block",
+                }}
+              />
+            </a>
+          );
+        }
+        return (
+          <a
+            key={index}
+            href={item.url}
+            target="_blank"
+            rel="noreferrer"
+            style={{ fontSize: "0.85em", textDecoration: "underline" }}
+          >
+            {label}
+          </a>
+        );
+      })}
+    </div>
   );
 }
