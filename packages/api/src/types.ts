@@ -92,11 +92,22 @@ export const MessageType = {
 
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
 
+/** Storage encryption mode for a conversation. */
+export const ConversationEncryptionMode = {
+  NONE: "none",
+  ENCRYPTED: "encrypted",
+  ENCRYPTED_SEARCHABLE: "encrypted_searchable",
+} as const;
+
+export type ConversationEncryptionMode =
+  (typeof ConversationEncryptionMode)[keyof typeof ConversationEncryptionMode];
+
 export interface Conversation {
   id: string;
   name?: string | null;
   description?: string | null;
   attributes: Record<string, unknown>;
+  encryptionMode?: ConversationEncryptionMode;
   latestSequence: number;
   lastMessageAt: string | null;
   lastMessage: {
@@ -143,6 +154,7 @@ export interface Message {
   type: MessageType;
   body: string;
   attachments: unknown[];
+  mentions?: string[] | null;
   reactionCounts: Record<string, number>;
   createdAt: string;
   editedAt: string | null;

@@ -1,6 +1,7 @@
 import { type ApiCall, newExternalId, unwrap } from "./http";
 import {
   type Conversation,
+  type ConversationEncryptionMode,
   type ConversationListItem,
   HttpMethod,
   type Member,
@@ -26,6 +27,7 @@ export function chatApi(call: ApiCall) {
       name?: string;
       memberUserIds?: string[];
       attributes?: Record<string, unknown>;
+      encryptionMode?: ConversationEncryptionMode;
     }) =>
       unwrap(
         call<{ data: { conversation: Conversation; members: Member[] } }>(
@@ -43,7 +45,7 @@ export function chatApi(call: ApiCall) {
      *  `meta.nextCursor` (a sequence number) as `before`. */
     messages: (
       conversationId: string,
-      page: { limit?: number; before?: number } = {}
+      page: { limit?: number; before?: number; query?: string } = {}
     ) =>
       call<Page<Message, number>>(
         `/v1/conversations/${conversationId}/messages`,
@@ -58,6 +60,7 @@ export function chatApi(call: ApiCall) {
       input: {
         body: string;
         attachments?: Record<string, unknown>[];
+        mentions?: string[];
         externalId?: string;
       }
     ) =>
