@@ -3,11 +3,14 @@
 Runnable examples for [BusyHour](https://busyhour.id): in-app chat, activity
 feeds and notifications over plain REST + WebSockets, with no SDK.
 
-| Example                                         | What it shows                                                                                                                                                     |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`packages/api`](./packages/api)                | The API calls the apps share: typed `fetch` wrappers and the WebSocket helper. Not an SDK; copy what you need.                                                    |
-| [Next.js full-stack app](./apps/nextjs)         | Route handlers mint session tokens and send notifications with the API key; the browser does chat, the feed and the inbox with the user's token                   |
-| [React (Vite) + Hono on Bun](./apps/react-hono) | A Hono backend mints session tokens and sends notifications with the API key; the React app calls it with Hono's typed client, and BusyHour with the user's token |
+| Example                                                  | What it shows                                                                                                                                                     |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`packages/api`](./packages/api)                         | The API calls the apps share: typed `fetch` wrappers and the WebSocket helper. Not an SDK; copy what you need.                                                    |
+| [Next.js full-stack app](./apps/nextjs)                  | Route handlers mint session tokens and send notifications with the API key; the browser does chat, the feed and the inbox with the user's token                   |
+| [React (Vite) + Hono on Bun](./apps/react-hono)          | A Hono backend mints session tokens and sends notifications with the API key; the React app calls it with Hono's typed client, and BusyHour with the user's token |
+| [Marketplace Buyer–Seller Chat](./apps/marketplace-chat) | Order-scoped conversations, idempotent status updates, `✓✓` read receipts, FCM push notifications, and signed webhook sync (:3011)                                |
+| [SaaS Team Feed + Inbox](./apps/saas-feed)               | Backend-driven SaaS events (`invoice.paid`, `task.assigned`, `deploy.succeeded`), depth-1 comments, reactions, and in-app notification bell (:3012)               |
+| [Encrypted Consultation Chat](./apps/encrypted-chat)     | Searchable encrypted rooms (`encryptionMode: "encrypted_searchable"`) with sealed storage and keyed-token search (:3013)                                          |
 
 Each app covers the basics: **chat**, an **activity feed** and a
 **notification inbox**.

@@ -29,3 +29,7 @@ export {
   type UserClientOptions,
 } from "./user";
 export { type PageParams, usersApi } from "./users";
+export {
+  verifyWebhookSignature,
+  type VerifyWebhookSignatureInput,
+} from "./webhooks";
