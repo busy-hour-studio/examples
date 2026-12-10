@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "BusyHour Example",
+    "slug": "busyhour-example",
+    "version": "1.0.0",
+    "scheme": "busyhour-example",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router", "expo-secure-store"]
+  }
+}
