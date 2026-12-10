@@ -47,6 +47,7 @@ export function feedsApi(call: ApiCall) {
     create: (input: {
       verb: string;
       body?: string;
+      attachments?: Record<string, unknown>[];
       attributes?: Record<string, unknown>;
     }) =>
       unwrap(

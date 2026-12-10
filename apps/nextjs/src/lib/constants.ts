@@ -13,6 +13,7 @@ export const ApiRoute = {
   SESSION: "/api/session",
   USERS: "/api/users",
   NOTIFY: "/api/notify",
+  UPLOADS_PRESIGN: "/api/uploads/presign",
 } as const;
 
 export type ApiRoute = (typeof ApiRoute)[keyof typeof ApiRoute];
