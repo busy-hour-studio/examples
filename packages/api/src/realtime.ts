@@ -1,5 +1,5 @@
 import { DEFAULT_BASE_URL } from "./http";
-import type { Member, Message, Reaction } from "./types";
+import type { Call, Member, Message, Reaction } from "./types";
 
 /** The conversation WebSocket's event names. */
 export const ConversationEventName = {
@@ -15,6 +15,7 @@ export const ConversationEventName = {
   PRESENCE_CHANGED: "presence.changed",
   REACTION_NEW: "reaction.new",
   REACTION_DELETED: "reaction.deleted",
+  CALL_STARTED: "call.started",
 } as const;
 
 export type ConversationEventName =
@@ -52,7 +53,14 @@ export type ConversationEvent =
   | Envelope<
       E["REACTION_NEW"] | E["REACTION_DELETED"],
       { reaction: Reaction; counts: Record<string, number> }
-    >;
+    >
+  | {
+      v: number;
+      conversationId: string;
+      at: string;
+      event: E["CALL_STARTED"];
+      data: { call: Call };
+    };
 
 export interface ConnectOptions {
   token: string;
@@ -86,5 +94,77 @@ export function connectConversation(options: ConnectOptions): WebSocket {
   socket.onmessage = (frame) => {
     options.onEvent(JSON.parse(String(frame.data)) as ConversationEvent);
   };
+  return socket;
+}
+
+/** The call room WebSocket's event names. */
+export const CallEventName = {
+  PARTICIPANT_JOINED: "call.participant_joined",
+  PARTICIPANT_LEFT: "call.participant_left",
+  ENDED: "call.ended",
+} as const;
+
+export type CallEventName = (typeof CallEventName)[keyof typeof CallEventName];
+
+export type CallEvent =
+  | {
+      event: (typeof CallEventName)["PARTICIPANT_JOINED"];
+      call: Call;
+      userId: string;
+    }
+  | {
+      event: (typeof CallEventName)["PARTICIPANT_LEFT"];
+      call: Call;
+      userId: string;
+    }
+  | {
+      event: (typeof CallEventName)["ENDED"];
+      callId: string;
+      reason: string;
+    };
+
+export interface ConnectCallOptions {
+  token: string;
+  callId: string;
+  baseUrl?: string;
+  /** Heartbeat interval in ms. Defaults to 25s (server timeout is 60s). */
+  heartbeatMs?: number;
+  onEvent: (event: CallEvent) => void;
+  onClose?: (event: CloseEvent) => void;
+}
+
+/**
+ * Open a call room's WebSocket (`/v1/calls/:callId/ws`) with automatic
+ * `"ping"` heartbeats (`CallRoom` replies `"pong"`). Call `close()` when done.
+ */
+export function connectCall(options: ConnectCallOptions): WebSocket {
+  const url = new URL(
+    `/v1/calls/${options.callId}/ws`,
+    options.baseUrl ?? DEFAULT_BASE_URL
+  );
+  url.protocol = url.protocol === "http:" ? "ws:" : "wss:";
+
+  const socket = new WebSocket(url, ["bearer", options.token]);
+  let timer: ReturnType<typeof setInterval> | undefined;
+
+  socket.onopen = () => {
+    timer = setInterval(() => {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send("ping");
+      }
+    }, options.heartbeatMs ?? 25_000);
+  };
+
+  socket.onmessage = (frame) => {
+    const raw = String(frame.data);
+    if (raw === "pong") return;
+    options.onEvent(JSON.parse(raw) as CallEvent);
+  };
+
+  socket.onclose = (event) => {
+    if (timer !== undefined) clearInterval(timer);
+    options.onClose?.(event);
+  };
+
   return socket;
 }

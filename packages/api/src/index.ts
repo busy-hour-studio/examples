@@ -1,3 +1,4 @@
+export { callsApi } from "./calls";
 export { chatApi } from "./chat";
 export { type FeedFilter, feedsApi } from "./feeds";
 export {
@@ -10,6 +11,10 @@ export {
 } from "./http";
 export { notificationsApi } from "./notifications";
 export {
+  type CallEvent,
+  CallEventName,
+  connectCall,
+  type ConnectCallOptions,
   connectConversation,
   type ConnectOptions,
   type ConversationEvent,

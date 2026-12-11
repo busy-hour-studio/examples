@@ -1,3 +1,4 @@
+import { callsApi } from "./calls";
 import { chatApi } from "./chat";
 import { feedsApi } from "./feeds";
 import { type ApiCall, DEFAULT_BASE_URL, request } from "./http";
@@ -27,6 +28,7 @@ export function createUserClient(options: UserClientOptions) {
   return {
     users: usersApi(call),
     chat: chatApi(call),
+    calls: callsApi(call),
     feeds: feedsApi(call),
     notifications: notificationsApi(call),
   };
