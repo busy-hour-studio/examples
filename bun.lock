@@ -21,6 +21,21 @@
         "typescript-eslint": "^8.73.0",
       },
     },
+    "apps/calls": {
+      "name": "@examples/calls",
+      "dependencies": {
+        "@examples/api": "workspace:*",
+        "next": "^16.4.6",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "server-only": "^0.0.1",
+      },
+      "devDependencies": {
+        "@types/node": "^26.6.6",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+      },
+    },
     "apps/encrypted-chat": {
       "name": "@examples/encrypted-chat",
       "dependencies": {
@@ -374,6 +389,8 @@
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.7.3", "", { "dependencies": { "@eslint/core": "^1.2.1", "levn": "^0.4.1" } }, "sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q=="],
 
     "@examples/api": ["@examples/api@workspace:packages/api"],
+
+    "@examples/calls": ["@examples/calls@workspace:apps/calls"],
 
     "@examples/encrypted-chat": ["@examples/encrypted-chat@workspace:apps/encrypted-chat"],
 

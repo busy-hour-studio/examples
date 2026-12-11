@@ -12,6 +12,7 @@ feeds and notifications over plain REST + WebSockets, with no SDK.
 | [Marketplace Buyer–Seller Chat](./apps/marketplace-chat) | Order-scoped conversations, idempotent status updates, `✓✓` read receipts, FCM push notifications, and signed webhook sync (:3011)                                |
 | [SaaS Team Feed + Inbox](./apps/saas-feed)               | Backend-driven SaaS events (`invoice.paid`, `task.assigned`, `deploy.succeeded`), depth-1 comments, reactions, and in-app notification bell (:3012)               |
 | [Encrypted Consultation Chat](./apps/encrypted-chat)     | Searchable encrypted rooms (`encryptionMode: "encrypted_searchable"`) with sealed storage and keyed-token search (:3013)                                          |
+| [Voice & Video Calls](./apps/calls)                      | PAYG WebRTC voice & video calling over Cloudflare Realtime SFU, TURN credentials, call room heartbeats, and `call.*` webhooks (:3014)                             |
 
 Each app covers the basics: **chat**, an **activity feed** and a
 **notification inbox**.

@@ -19,6 +19,7 @@ export interface Page<T, TCursor = string> {
 export const HttpMethod = {
   GET: "GET",
   POST: "POST",
+  PUT: "PUT",
   PATCH: "PATCH",
   DELETE: "DELETE",
 } as const;
@@ -274,4 +275,110 @@ export type NotificationSendStatus =
 export interface NotificationSend {
   id: string;
   status: NotificationSendStatus;
+}
+
+// ── Calls (PAYG voice & video) ────────────────────────────────────────────────
+
+export const CallMedia = {
+  AUDIO: "audio",
+  VIDEO: "video",
+} as const;
+
+export type CallMedia = (typeof CallMedia)[keyof typeof CallMedia];
+
+export const CallStatus = {
+  RINGING: "ringing",
+  ACTIVE: "active",
+  ENDED: "ended",
+} as const;
+
+export type CallStatus = (typeof CallStatus)[keyof typeof CallStatus];
+
+export const CallEndReason = {
+  COMPLETED: "completed",
+  DECLINED: "declined",
+  MISSED: "missed",
+  INSUFFICIENT_BALANCE: "insufficient_balance",
+  DURATION_LIMIT: "duration_limit",
+} as const;
+
+export type CallEndReason = (typeof CallEndReason)[keyof typeof CallEndReason];
+
+export interface SfuSessionDescription {
+  sdp: string;
+  type: "offer" | "answer";
+}
+
+export interface SfuTrackObject {
+  location: "local" | "remote";
+  mid?: string;
+  trackName: string;
+  sessionId?: string;
+}
+
+export interface CallParticipant {
+  id: string;
+  callId: string;
+  userId: string;
+  sfuSessionId: string | null;
+  joinedAt: string;
+  leftAt: string | null;
+  lastSeenAt: string;
+  billedMinutes: number;
+}
+
+export interface Call {
+  id: string;
+  projectId: string;
+  conversationId: string;
+  initiatorUserId: string | null;
+  media: CallMedia;
+  status: CallStatus;
+  endReason: CallEndReason | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  deadlineAt: string | null;
+  billedParticipantMinutes: number;
+  createdAt: string;
+}
+
+export interface CallSessionData {
+  call: Call;
+  participants: CallParticipant[];
+  sfuSessionId?: string | null;
+  sessionDescription?: SfuSessionDescription;
+}
+
+export interface CallStateData {
+  call: Call;
+  participants: CallParticipant[];
+}
+
+export interface SfuTrackResponseItem {
+  location: "local" | "remote";
+  mid?: string;
+  trackName: string;
+  sessionId?: string;
+  errorCode?: string;
+  errorDescription?: string;
+}
+
+export interface SfuTracksResult {
+  requiresImmediateRenegotiation: boolean;
+  sessionDescription?: SfuSessionDescription;
+  tracks: SfuTrackResponseItem[];
+}
+
+export interface SfuRenegotiateResult {
+  sessionDescription?: SfuSessionDescription;
+}
+
+export interface TurnIceServer {
+  urls: string[];
+  username?: string;
+  credential?: string;
+}
+
+export interface TurnCredentialsResult {
+  iceServers: TurnIceServer[];
 }
